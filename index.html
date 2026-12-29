@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>IA and EE tracker</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Gabarito:wght@600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1220);--ink:light-dark(#14172b,#eef0fa);--soft:light-dark(#575c75,#a9afca);--line:light-dark(#d9dcea,#30364f);--band:light-dark(#1f3fbf,#1b2f86);--pale:light-dark(#fff0b8,#3a3212);--blue:light-dark(#1f3fbf,#9db2ff);--hot:light-dark(#c4320f,#ff8f73)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Gabarito,Figtree,sans-serif;line-height:1.1;margin:0}
+h1{font-size:clamp(32px,5vw,46px)}h2{font-size:28px}h3{font-size:19px}p{margin:0}
+.w{max-width:1240px;margin:auto;padding:0 max(4vw,16px)}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:8px}
+:focus-visible{outline:3px solid #ffb400;outline-offset:2px}
+input[type=text],input[type=date],select{min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:6px 10px}
+input[type=checkbox]{width:24px;height:24px;flex:none;accent-color:#1f3fbf;margin:0}
+.btn{border:1px solid var(--line);background:none;padding:6px 14px;font-weight:600}
+.soft{color:var(--soft)}[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{background:var(--band);color:#fff;padding:28px 0 32px}
+.top{display:flex;flex-wrap:wrap;gap:8px 28px;align-items:end;justify-content:space-between;margin-bottom:20px}
+#sum{font-weight:600}
+.axis,.row{display:grid;grid-template-columns:200px minmax(0,1fr);gap:14px;align-items:center}
+.axis div{position:relative;height:22px;font-size:13px}
+.axis span{position:absolute;white-space:nowrap}
+.row{width:100%;text-align:left;background:none;border:0;border-top:1px solid #ffffff33;border-radius:0;color:#fff;padding:0 6px;min-height:44px}
+.row[aria-pressed=true]{background:#fff;color:#14172b;border-radius:8px}
+.row b{font-weight:600;font-size:15px}
+.lane{position:relative;height:26px}
+.bar{position:absolute;top:4px;height:18px;border-radius:9px;background:#ffffff3d}
+.row[aria-pressed=true] .bar{background:#c9d3fb}
+.dot{position:absolute;top:8px;width:10px;height:10px;margin-left:-5px;border-radius:50%;border:2px solid currentColor}
+.dot.on{background:#ffd23f;border-color:#ffd23f}
+.row[aria-pressed=true] .dot.on{background:#1f3fbf;border-color:#1f3fbf}
+.now{position:absolute;top:-9px;bottom:-9px;width:2px;background:#ff8f73}
+@media(max-width:640px){.axis,.row{grid-template-columns:minmax(0,1fr);gap:0}.row{padding:6px}}
+</style>
+<header><div class="w">
+<div class="top"><div><h1>IA and EE tracker</h1><p>May 2028 exams</p></div><p id="sum"></p></div>
+<label for="pick" style="font-weight:600">This document is my</label>
+<select id="pick" style="width:100%;margin-top:6px;color:#14172b;background:#fff"></select>
+<details style="margin-top:14px"><summary style="cursor:pointer;min-height:32px">Show the full timeline</summary><div class="axis"><i></i><div id="ax"></div></div>
+<div id="tl"></div></details>
+</div></header>
+<section id="wc" class="w" style="padding-top:20px;padding-bottom:24px"><h2>Word count</h2>
+<p id="cnt" style="font-size:22px;font-weight:700;margin:8px 0" role="status">Open this inside Word to count.</p>
+<div style="height:10px;border-radius:5px;background:var(--line);overflow:hidden"><div id="cb" style="height:100%;width:0;background:var(--blue)"></div></div>
+<p class="soft" style="font-size:14px;margin:8px 0 12px">Counts the main text, including titles, tables and any bibliography. Select part of the text to count only that. Footnotes are not included.</p>
+<p style="display:flex;flex-wrap:wrap;gap:10px"><button class="btn" id="recount">Count now</button><button class="btn" id="ins">Add checklist to the end</button></p></section>
+<style>
+#next{background:var(--pale);padding:28px 0}
+#nl{list-style:none;margin:14px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:0 36px}
+#nl li{display:flex;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+#nl label{flex:1;cursor:pointer}#nl small{display:block;font-size:14px}
+time{font-weight:600;font-size:14px;white-space:nowrap}.late{color:var(--hot)}
+</style>
+<section id="next"><div class="w"><h2>Do these next</h2><ul id="nl"></ul><p id="save" class="soft" role="status" style="margin-top:12px;font-size:14px">Loading your saved progress…</p></div></section>
+<style>
+#d{padding-top:36px;padding-bottom:36px}
+.hd{display:flex;flex-wrap:wrap;gap:6px 24px;justify-content:space-between;align-items:baseline}
+.facts{margin:6px 0 18px}
+.set{display:flex;flex-wrap:wrap;gap:14px;align-items:end;margin-bottom:26px}
+.set label{font-size:14px;font-weight:600}.set input[type=text],.set input[type=date]{display:block;margin-top:4px;font-weight:400;font-size:16px;width:100%}
+.set .q{flex:1 1 300px}.set .c{display:flex;gap:10px;align-items:center;min-height:44px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:36px 48px}
+.st{display:grid;grid-template-columns:24px minmax(0,1fr) 150px 44px;gap:10px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}
+.st label,.ck{cursor:pointer}.done{text-decoration:line-through;color:var(--soft)}
+.x{border:0;background:none;font-size:22px;color:var(--soft)}
+#add{display:flex;gap:10px;margin-top:12px}#add input{flex:1}
+.cr{border-top:1px solid var(--line);padding:14px 0}
+.cr div{display:flex;justify-content:space-between;gap:12px;align-items:center}
+.ck{display:flex;gap:12px;padding:7px 0}
+@media(max-width:480px){.st{grid-template-columns:24px minmax(0,1fr) 44px}.st input[type=date]{grid-column:2;grid-row:2;width:160px}.st .x{grid-column:3;grid-row:1}}
+</style>
+<main class="w" id="d" aria-live="off"></main>
+<style>
+#sy{border-top:1px solid var(--line);padding:32px 0 48px}
+#sy ul{list-style:none;padding:0;margin:16px 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:0 36px}
+#sy li{border-top:1px solid var(--line);padding:10px 0}#sy b{color:var(--blue)}
+</style>
+<section id="sy"><div class="w"><h2>The right syllabus for 2028</h2>
+<ul>
+<li>Extended essay<br><b>First assessed 2027</b>, marked out of 30</li>
+<li>French A: language and literature HL<br><b>First assessed 2021</b>, with small updates from 2026 that leave the oral and HL essay unchanged</li>
+<li>Maths AI HL<br><b>First assessed 2021</b>. The new course starts with May 2029 exams, so ignore its criteria</li>
+<li>Economics HL<br><b>First assessed 2022</b></li>
+<li>Italian ab initio<br><b>Current course</b>, last assessed in 2028. The revised one starts in 2029</li>
+<li>Geography SL<br><b>First assessed 2019</b></li>
+<li>Biology SL<br><b>First assessed 2025</b></li>
+</ul>
+<p class="soft">Checked December 2026. Checklists are plain-language versions, not the official IB wording. Ask your teacher for the full mark bands and your school's deadlines.</p></div></section>
+<script>
+{
+const S=(...a)=>a;
+// id, name, facts, start, end, prompt, steps [fraction,text], criteria [letter,name,max,checks]
+const eco=(n,unit,s,e,last)=>({id:'eco'+n,name:'Economics '+n+': '+unit,facts:'Commentary on a news article, up to 800 words, 14 marks. All three together: 45 marks, 20% of your HL grade.',s,e,ask:'Article and key concept',
+steps:[[.12,'Find three possible articles on '+unit],[.25,'Pick one article and one key concept'],[.4,'Highlight the article and plan the argument'],[.52,'Draw and label the diagrams'],[.7,'Write the full draft'],[.8,'Get teacher feedback'],[.93,'Edit to 800 words or fewer'],[1,last?'Submit the whole portfolio':'Hand in commentary '+n]],
+cr:[['A','Diagrams',3,['Diagram fits this article exactly','Axes, curves and equilibria all labelled','The text explains what the diagram shows']],['B','Terminology',2,['Economic terms used accurately throughout']],['C','Application and analysis',3,['Theory applied to details in the article','Each step of the reasoning explained']],['D','Key concept',3,['One key concept named and linked to the article','Concept used in the analysis, not only mentioned']],['E','Evaluation',3,['Judgements backed by reasons','Weighs stakeholders, short and long run, or limits']],...(last?[['F','Rubric requirements (whole portfolio)',3,['Each commentary covers a different unit','Each uses a different key concept','Each article is from a different source','Articles were under a year old when I wrote','Every commentary is 800 words or fewer']]]:[])]});
+const D=[
+{id:'ee',name:'Extended essay',facts:'Up to 4,000 words, 30 marks. Combines with TOK for up to 3 diploma points.',s:'2027-01-11',e:'2027-11-19',ask:'Subject and research question',
+steps:[[.06,'List three subjects and topics I would enjoy'],[.12,'Choose the subject and meet my supervisor'],[.2,'Read five sources and take notes'],[.28,'Write a focused research question'],[.32,'First reflection session'],[.42,'Finish the main research or data collection'],[.48,'Outline every section'],[.58,'Write the first half'],[.68,'Write the second half and conclusion'],[.74,'Second reflection session'],[.8,'Send the full draft to my supervisor'],[.9,'Revise, then check citations and word count'],[.96,'Final session (viva voce)'],[1,'Write the reflection and submit']],
+cr:[['A','Framework for the essay',6,['Research question is specific and answerable','Methods and sources suit the question','Structure, contents page and references follow conventions']],['B','Knowledge and understanding',6,['Subject knowledge is accurate and relevant','Terms and concepts are used correctly']],['C','Analysis and line of argument',6,['Evidence is analysed, not described','Every section moves the argument forward']],['D','Discussion and evaluation',8,['Findings are discussed against the question','Strengths and limits of sources and methods are weighed','Conclusion follows from the evidence']],['E','Reflection',4,['Shows how I changed as a learner','Gives specific examples and transferable skills']]]},
+eco(1,'microeconomics','2027-01-11','2027-03-19'),
+{id:'geo',name:'Geography fieldwork',facts:'Report up to 2,500 words, 25 marks, 25% of your SL grade.',s:'2027-04-12',e:'2027-10-29',ask:'Fieldwork question and place',
+steps:[[.08,'Choose a local topic linked to the syllabus'],[.15,'Write the fieldwork question and hypothesis'],[.22,'Plan methods, sampling and sites'],[.27,'Do a risk check and a small trial'],[.36,'Collect the primary data'],[.48,'Make maps, graphs and tables'],[.62,'Write the analysis'],[.7,'Write the conclusion and evaluation'],[.8,'Hand in the draft for feedback'],[.93,'Edit to 2,500 words or fewer'],[1,'Submit']],
+cr:[['A','Question and geographic context',3,['Question is focused and local','Location map included','Linked to syllabus theory']],['B','Methods',3,['Each method is described and justified','Sampling is explained']],['C','Information collected',6,['Enough good primary data for the question','Graphs and maps suit the data and are labelled','Statistical or other techniques used well']],['D','Written analysis',8,['Refers to the data and the theory','Explains patterns, trends and anomalies','Answers the fieldwork question']],['E','Conclusion',2,['Clear answer that matches the analysis']],['F','Evaluation',3,['Judges the methods used','Suggests realistic improvements','Reviews the question itself']]]},
+{id:'bio',name:'Biology investigation',facts:'Report up to 3,000 words, 24 marks, 20% of your SL grade.',s:'2027-05-10',e:'2027-12-03',ask:'Research question',
+steps:[[.08,'List three testable ideas'],[.15,'Write the research question with both variables'],[.22,'Research the biology behind it'],[.3,'Write the method and safety notes'],[.38,'Run a small trial'],[.5,'Collect all data with repeats'],[.6,'Process data, uncertainties and graphs'],[.7,'Write design and analysis sections'],[.78,'Write conclusion and evaluation'],[.85,'Hand in the draft for feedback'],[.95,'Edit to 3,000 words or fewer'],[1,'Submit']],
+cr:[['A','Research design',6,['Question names both variables and the context','Method has enough detail to repeat','Choice of range, repeats and controls is justified']],['B','Data analysis',6,['Raw and processed data are clear with units','Uncertainties are considered','Processing is correct and fits the question']],['C','Conclusion',6,['Answers the question using my data','Compared with accepted science, with sources']],['D','Evaluation',6,['Specific weaknesses and their impact explained','Improvements are realistic and match each weakness']]]},
+{id:'hle',name:'French HL essay',facts:'1,200 to 1,500 words, 20 marks, 20% of your HL grade.',s:'2027-06-07',e:'2027-12-10',ask:'Work and line of inquiry',
+steps:[[.1,'Choose the work or body of work'],[.2,'Collect key passages and stylistic choices'],[.3,'Write the line of inquiry'],[.42,'Plan the argument with evidence'],[.6,'Write the full draft in French'],[.72,'Get teacher feedback'],[.86,'Rewrite and check citations'],[.94,'Check grammar and word count'],[1,'Submit']],
+cr:[['A','Knowledge, understanding, interpretation',5,['Interpretation of the work is convincing','Quotations support each claim']],['B','Analysis and evaluation',5,['Stylistic choices are analysed for effect','Every point ties to the line of inquiry']],['C','Focus, organisation, development',5,['One line of inquiry runs through the essay','Paragraphs build on each other']],['D','Language',5,['Register is formal and precise','Spelling, agreements and accents checked']]]},
+{id:'math',name:'Maths exploration',facts:'About 12 to 20 pages, 20 marks, 20% of your HL grade.',s:'2027-09-06',e:'2028-01-14',ask:'Topic and aim',
+steps:[[.1,'List three topics I care about'],[.18,'Pick one and write a clear aim'],[.28,'Check it uses HL-level maths I understand'],[.4,'Collect data or build the model'],[.55,'Do the maths and check it with technology'],[.7,'Write the full draft'],[.78,'Get teacher feedback'],[.9,'Add reflection and fix notation'],[1,'Submit']],
+cr:[['A','Presentation',4,['Aim, body and conclusion are easy to follow','Concise, with graphs beside the text they support']],['B','Mathematical communication',4,['Notation is correct and consistent','Variables defined, graphs and tables labelled']],['C','Personal engagement',3,['Shows my own ideas, data or approach']],['D','Reflection',3,['Results are interpreted as I go','Limits and possible extensions discussed']],['E','Use of mathematics',6,['Maths is correct and suits HL','Shows I understand why each step works']]]},
+eco(2,'macroeconomics','2027-09-13','2027-11-26'),
+{id:'io',name:'French individual oral',facts:'15 minutes: 10 prepared, then 5 of questions. 40 marks, 20% of your HL grade.',s:'2027-10-04',e:'2028-02-18',ask:'Global issue and two texts',
+steps:[[.12,'Shortlist global issues'],[.22,'Pair a literary work with a non-literary one'],[.32,'Choose one extract from each'],[.45,'Annotate both extracts'],[.56,'Write the outline in bullet points'],[.66,'First timed practice'],[.78,'Practise likely questions'],[.9,'Full mock with someone listening'],[1,'Record the oral']],
+cr:[['A','Knowledge, understanding, interpretation',10,['Shows knowledge of the extracts and whole works','Global issue is linked to both']],['B','Analysis and evaluation',10,['Analyses how choices present the issue','Goes beyond describing content']],['C','Focus and organisation',10,['Both works get balanced time','Ideas connect and stay on the issue']],['D','Language',10,['Clear, accurate and varied French','Register and tone suit the oral']]]},
+{id:'ita',name:'Italian individual oral',facts:'7 to 10 minutes on a photo and the course themes. 30 marks, 25% of your grade.',s:'2027-10-11',e:'2028-03-10',ask:'Theme I feel strongest on',
+steps:[[.15,'Make vocabulary lists for all five themes'],[.28,'Learn phrases to describe a photo'],[.4,'Learn phrases for opinions and reasons'],[.52,'Describe one photo per theme'],[.64,'Practise questions on each theme'],[.76,'Timed practice with 15 minutes to prepare'],[.9,'Full mock with feedback'],[1,'Do the oral']],
+cr:[['A','Language',12,['Varied vocabulary for every theme','Present, past and future used accurately','Pronunciation is clear']],['B1','Message: the photo',6,['Describes the scene and links it to the theme','Mentions Italian-speaking culture','Gives a personal interpretation']],['B2','Message: conversation',6,['Answers are relevant and developed','Opinions come with reasons and examples']],['C','Interactive skills',6,['Understands and answers the question asked','Keeps the conversation going']]]},
+eco(3,'the global economy','2027-12-06','2028-02-25',1)];
+const $=i=>document.getElementById(i),h=t=>String(t??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+const num=s=>{const[a,b,c]=s.split('-').map(Number);return Date.UTC(a,b-1,c)/864e5},iso=n=>new Date(n*864e5).toISOString().slice(0,10);
+const today=()=>{const t=new Date;return Date.UTC(t.getFullYear(),t.getMonth(),t.getDate())/864e5};
+const fmt=(n,o={day:'numeric',month:'short',year:'numeric'})=>new Date(n*864e5).toLocaleDateString('en-GB',{timeZone:'UTC',...o});
+const KEY='ib-tracker-v1',fresh=d=>({at:0,topic:'',start:d.s,end:d.e,conf:false,steps:d.steps.map(([f,t],i)=>({id:'s'+i,t,f,d:'',done:false})),checks:{},marks:{}});
+let local={};try{local=JSON.parse(localStorage.getItem(KEY))||{}}catch{}
+const P={};for(const d of D)P[d.id]=local[d.id]?.steps?local[d.id]:fresh(d);
+let sel='ee',ready=false,db=null,undo=null;const busy={},again={};
+const when=(p,s)=>s.d?num(s.d):Math.round(num(p.start)+(num(p.end)-num(p.start))*s.f);
+const def=id=>D.find(d=>d.id===id);
+const say=t=>$('save').textContent=t;
+async function push(id){if(!db)return;if(busy[id]){again[id]=1;return}busy[id]=1;try{await db.doc('pieces/'+id).set(JSON.parse(JSON.stringify(P[id])));say('Saved.')}catch{say('Not synced. Your changes are kept in this browser only.')}busy[id]=0;if(again[id]){again[id]=0;push(id)}}
+function keep(id){P[id].at=Date.now();let ok=true;try{const o={};for(const k in P)if(P[k].at)o[k]=P[k];localStorage.setItem(KEY,JSON.stringify(o))}catch{ok=false}
+if(db)push(id);else say(ok?'Saved on this computer.':'This browser is blocking saves.')}
+function top(){
+const all=D.flatMap(d=>P[d.id].steps.map(s=>({d,s,n:when(P[d.id],s)}))),dn=all.filter(a=>a.s.done).length;
+$('sum').textContent=dn+' of '+all.length+' steps done';
+const lo=Math.min(...D.map(d=>num(P[d.id].start)),today())-4,hi=Math.max(...D.map(d=>num(P[d.id].end)),lo+60)+8,x=n=>(n-lo)/(hi-lo)*100,t0=new Date(lo*864e5);let m=[];
+for(let y=t0.getUTCFullYear(),q=Math.ceil((t0.getUTCMonth()+1)/3)*3;;q+=3){const n=Date.UTC(y,q,1)/864e5;if(n>hi-25)break;m.push(`<span style="left:${x(n)}%">${fmt(n,{month:'short',year:'2-digit'})}</span>`)}
+$('ax').innerHTML=m.join('');
+const foc=document.activeElement?.dataset?.go;
+$('tl').innerHTML=D.map(d=>{const p=P[d.id],a=num(p.start),b=num(p.end);return `<button class="row" data-go="${d.id}" aria-pressed="${sel===d.id}"><b>${h(d.name)}</b><span class="lane"><span class="now" style="left:${x(today())}%"></span><span class="bar" style="left:${x(a)}%;width:${Math.max(1,x(b)-x(a))}%"></span>${p.steps.map(s=>`<span class="dot${s.done?' on':''}" style="left:${Math.min(100,Math.max(0,x(when(p,s))))}%"></span>`).join('')}</span></button>`}).join('');
+if(foc)document.querySelector(`[data-go="${foc}"]`)?.focus();
+const nx=all.filter(a=>!a.s.done).sort((a,b)=>a.n-b.n).slice(0,6);
+$('nl').innerHTML=nx.map(({d,s,n})=>`<li><input type="checkbox" id="n-${d.id}-${s.id}" data-p="${d.id}" data-s="${s.id}" ${ready?'':'disabled'}><label for="n-${d.id}-${s.id}">${h(s.t)}<small class="soft">${h(d.name)}</small></label><time class="${n<today()?'late':''}">${n<today()?'Late: ':''}${fmt(n,{day:'numeric',month:'short'})}</time></li>`).join('')||'<li>Everything is done. Congratulations!</li>'}
+const self=(d,p)=>{const m=d.cr.reduce((a,c)=>a+(+p.marks[c[0]]||0),0),t=d.cr.reduce((a,c)=>a+c[2],0);return `My estimate: ${m} / ${t}`};
+function detail(){const d=def(sel),p=P[sel],off=ready?'':'disabled';
+$('d').innerHTML=`<div class="hd"><h2>${h(d.name)}</h2><b id="est">${self(d,p)}</b></div><p class="soft facts">${h(d.facts)}</p>
+<div class="set"><label class="q">${h(d.ask)}<input type="text" id="topic" value="${h(p.topic)}" ${off}></label><label>Start<input type="date" id="start" value="${p.start}" ${off}></label><label>Final deadline<input type="date" id="end" value="${p.end}" ${off}></label><label class="c"><input type="checkbox" id="conf" ${p.conf?'checked':''} ${off}>My school confirmed this deadline</label></div>
+<div class="cols"><section><h3>Steps</h3><p class="soft" style="margin:4px 0 12px">${p.conf?'Move the deadline and the steps move with it.':'These dates are suggestions. Set your real deadline and the steps move to fit.'}</p>
+${p.steps.map(s=>`<div class="st"><input type="checkbox" id="t-${s.id}" data-p="${sel}" data-s="${s.id}" ${s.done?'checked':''} ${off}><label for="t-${s.id}" class="${s.done?'done':''}">${h(s.t)}</label><input type="date" id="d-${s.id}" data-date="${s.id}" aria-label="Date for ${h(s.t)}" value="${iso(when(p,s))}" ${off}><button class="x" data-del="${s.id}" aria-label="Delete ${h(s.t)}" ${off}>×</button></div>`).join('')}
+<form id="add"><input type="text" id="newstep" aria-label="New step" placeholder="Add your own step" ${off}><button class="btn" ${off}>Add</button></form>
+<p style="margin-top:12px"><button class="btn" id="undo" ${undo?.id===sel?'':'hidden'}>Undo delete</button></p></section>
+<section><h3>Marking checklist</h3><p class="soft" style="margin:4px 0 12px">Tick what your work already shows, then give yourself an honest mark.</p>
+${d.cr.map(([k,n,m,c])=>`<div class="cr"><div><b>${k}. ${h(n)}</b><select id="m-${k}" data-m="${k}" aria-label="My mark for ${h(n)}" ${off}>${Array.from({length:m+1},(_,i)=>`<option value="${i}" ${(+p.marks[k]||0)===i?'selected':''}>${i} / ${m}</option>`).join('')}</select></div>${c.map((t,i)=>`<label class="ck"><input type="checkbox" id="c-${k}-${i}" data-c="${k}${i}" ${p.checks[k+i]?'checked':''} ${off}>${h(t)}</label>`).join('')}</div>`).join('')}</section></div>`}
+function all(){const f=document.activeElement?.id;top();detail();if(f)$(f)?.focus()}
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go]'),x=e.target.closest('[data-del]');
+if(g){sel=g.dataset.go;undo=null;all();$('d').scrollIntoView({block:'start'})}
+else if(x){const p=P[sel],i=p.steps.findIndex(s=>s.id===x.dataset.del);undo={id:sel,i,s:p.steps[i]};p.steps.splice(i,1);keep(sel);all();$('undo').focus()}
+else if(e.target.id==='undo'&&undo){P[undo.id].steps.splice(undo.i,0,undo.s);undo=null;keep(sel);all()}});
+document.addEventListener('change',e=>{const t=e.target,p=P[sel],a=t.dataset;
+if(a.s){const id=a.p,s=P[id].steps.find(s=>s.id===a.s);s.done=t.checked;keep(id);all()}
+else if(a.c){p.checks[a.c]=t.checked;keep(sel)}
+else if(a.m){p.marks[a.m]=+t.value;$('est').textContent=self(def(sel),p);keep(sel)}
+else if(a.date){if(t.value){p.steps.find(s=>s.id===a.date).d=t.value;keep(sel)}all()}
+else if(t.id==='conf'){p.conf=t.checked;keep(sel);all()}
+else if(t.id==='start'||t.id==='end'){const o=p[t.id];if(t.value){p[t.id]=t.value;if(num(p.end)<=num(p.start)){p[t.id]=o;all();say('The deadline must be after the start date.');return}keep(sel)}all()}});
+let tm;document.addEventListener('input',e=>{if(e.target.id==='topic'){const id=sel;P[id].topic=e.target.value;clearTimeout(tm);tm=setTimeout(()=>keep(id),500)}});
+document.addEventListener('submit',e=>{e.preventDefault();const v=$('newstep').value.trim(),p=P[sel];if(!v)return;const last=p.steps.length?when(p,p.steps[p.steps.length-1]):num(p.end);p.steps.push({id:'u'+Date.now(),t:v,f:1,d:iso(last),done:false});$('newstep').value='';keep(sel);all();$('newstep').focus()});
+const go=m=>{if(ready)return;ready=true;say(m);all()};
+const LIM={ee:4000,eco1:800,eco2:800,eco3:800,geo:2500,bio:3000,hle:1500};let word=false;
+$('pick').innerHTML=D.map(d=>`<option value="${d.id}">${h(d.name)}</option>`).join('');
+const words=t=>t.split(/\s+/).filter(w=>/[\p{L}\p{N}]/u.test(w)).length;
+async function count(){if(!word)return;try{await Word.run(async c=>{const b=c.document.body,q=c.document.getSelection();b.load('text');q.load('text');await c.sync();
+const part=q.text.trim().length>0,n=words(part?q.text:b.text),l=LIM[sel];$('cnt').textContent=n.toLocaleString('en-GB')+(l?' of '+l.toLocaleString('en-GB'):'')+' words'+(part?' (selection)':'')+(l&&n>l?', '+(n-l)+' over':'');$('cnt').className=l&&n>l?'late':'';$('cb').style.width=(l?Math.min(100,n/l*100):0)+'%';$('cb').style.background=l&&n>l?'var(--hot)':'var(--blue)'})}catch(e){$('cnt').textContent='Word could not count this document.'}}
+async function insert(){if(!word)return;const d=def(sel);try{await Word.run(async c=>{const b=c.document.body;b.insertBreak('Page','End');const t=b.insertParagraph(d.name+': marking checklist','End');t.styleBuiltIn=Word.Style.heading1;
+for(const[k,n,m,ch]of d.cr){const p=b.insertParagraph(k+'. '+n+' ('+m+' marks)','End');p.styleBuiltIn=Word.Style.heading2;ch.forEach((x,i)=>{const q=b.insertParagraph((P[sel].checks[k+i]?'\u2611 ':'\u2610 ')+x,'End');q.styleBuiltIn=Word.Style.normal})}await c.sync()});say('Checklist added at the end. Delete it before you submit.');$('cnt').textContent='Checklist added. Delete it before you submit.'}catch(e){$('cnt').textContent='Word could not add the checklist.'}}
+function remember(){$('pick').value=sel;if(word){const z=Office.context.document.settings;if(z.get('ibPiece')!==sel){z.set('ibPiece',sel);z.saveAsync()}count()}}
+$('pick').addEventListener('change',e=>{sel=e.target.value;undo=null;all();remember()});
+$('recount').addEventListener('click',count);$('ins').addEventListener('click',insert);
+document.addEventListener('click',e=>{if(e.target.closest('[data-go]'))remember()});
+window.Office?.onReady?.(i=>{if(i.host!=='Word')return;word=true;const v=Office.context.document.settings.get('ibPiece');if(D.some(d=>d.id===v)){sel=v;all()}$('pick').value=sel;count();
+let k;Office.context.document.addHandlerAsync(Office.EventType.DocumentSelectionChanged,()=>{clearTimeout(k);k=setTimeout(count,700)})});
+all();
+const timer=setTimeout(()=>go('Saving in this browser only for now. Reload to try syncing again.'),10000);
+(async()=>{let c=null;try{c=await window.claude?.use?.('db')}catch{}
+if(ready)return;if(!c){clearTimeout(timer);go('Changes save on this computer.');return}
+c.collection('pieces').onSnapshot(q=>{if(q.metadata?.fromCache||(ready&&!db))return;let ch=false;const seen={};
+for(const s of q.docs){const v=JSON.parse(JSON.stringify(s.data())),id=s.id;if(!P[id]||!v.steps)continue;seen[id]=v.at;if(v.at>P[id].at){P[id]=v;ch=true}}
+if(!ready){clearTimeout(timer);db=c;go('Your changes save automatically.');for(const id in P)if(P[id].at>(seen[id]||0))push(id)}else if(ch)all()},()=>{clearTimeout(timer);if(!ready)go('Changes save in this browser only.')})})();
+}
+</script></body></html>
